@@ -49,13 +49,13 @@ footer{color:#59677d;font-size:10px;margin:14px}
 </div>
 <div class="game">
 <div id="board" aria-label="Игровое поле"></div>
-<aside class="side"><div>СЛЕДУЮЩАЯ</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
+<aside class="side"><div>ОТЛОЖИТЬ</div><div class="side-box"><div id="hold"></div></div><div style="margin-top:12px">СЛЕДУЮЩАЯ</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
 </div>
 <div id="message" role="status">Собирай линии и набирай очки!</div>
 <div class="controls">
 <button id="left" aria-label="Влево">←</button><button id="rotate" aria-label="Повернуть">↻</button><button id="right" aria-label="Вправо">→</button><button id="down" aria-label="Вниз">↓</button>
 </div>
-<div class="actions"><button id="drop">БЫСТРО ВНИЗ ⤓</button><button id="pause">ПАУЗА</button><button id="restart">ЗАНОВО</button></div>
+<div class="actions"><button id="holdBtn">ЗАПАС</button><button id="drop">СБРОС ⤓</button><button id="pause">ПАУЗА</button><button id="restart">ЗАНОВО</button></div>
 <footer>BLOCKORIA © 2026</footer>
 <div id="gameOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle"><div class="overlay-card"><h2 id="overlayTitle">ПАУЗА</h2><p id="overlayText">Игра приостановлена.</p><button id="overlayMain">ПРОДОЛЖИТЬ</button><button id="overlayRestart" class="secondary">НАЧАТЬ ЗАНОВО</button></div></div>
 <script>
@@ -66,7 +66,7 @@ const shapes=[
 [[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]]
 ];
 const colors=[1,2,3,4,5,6,7],$=id=>document.getElementById(id);
-let board,piece,nextType,x,y,score=0,level=1,lines=0,best=0,over=false,paused=false,timer=null;
+let board,piece,nextType,x,y,score=0,level=1,lines=0,best=0,over=false,paused=false,timer=null,holdType=null,holdUsed=false;
 try{best=Number(localStorage.getItem('blockoriaBest')||0)||0}catch(e){}
 function empty(){return Array.from({length:H},()=>Array(W).fill(0))}
 function makePiece(n){const p=shapes[n].map(r=>r.slice());p.color=colors[n];return p}
@@ -96,11 +96,13 @@ const cells=boardEl.children;let i=0;
 for(let r=0;r<H;r++)for(let col=0;col<W;col++){const v=view[r][col];cells[i].className='cell'+(ghostCells.has(i)?' ghost':'')+(v?' c'+v:'');i++;}
 $('score').textContent=score.toLocaleString('ru-RU');$('best').textContent=best.toLocaleString('ru-RU');$('level').textContent=level;$('lines').textContent=lines;
 }
-function drawNext(){
-const p=shapes[nextType],frag=document.createDocumentFragment();
-for(let r=0;r<4;r++)for(let c=0;c<4;c++){const d=document.createElement('div');d.className='mini'+(p[r]&&p[r][c]?' on':'');frag.appendChild(d)}
-$('next').replaceChildren(frag);
+function drawPreview(id,type){
+ const frag=document.createDocumentFragment(),p=type===null?null:shapes[type],palette=['#31d6e8','#6378ff','#ff9c35','#ffe04a','#43d68b','#bd70ff','#ff6689'];
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){const d=document.createElement('div');d.className='mini';if(p&&p[r]&&p[r][c]){d.classList.add('on');d.style.background=palette[type]}frag.appendChild(d)}
+ $(id).replaceChildren(frag);
 }
+function drawNext(){drawPreview('next',nextType)}
+function drawHold(){drawPreview('hold',holdType)}
 function updateBest(){if(score>best){best=score;try{localStorage.setItem('blockoriaBest',String(best))}catch(e){}}}
 function gravitySpeed(){return Math.max(90,800-(level-1)*65)}
 function setGravity(){clearInterval(timer);timer=setInterval(tick,gravitySpeed())}
@@ -115,7 +117,7 @@ if(cleared){
  lines+=cleared;score+=[0,100,300,500,800][cleared]*level;level=1+Math.floor(lines/10);
  $('message').textContent=level>oldLevel?'УРОВЕНЬ '+level+' — быстрее!':(['','Отлично! Линия!','Две линии!','ТРИ ЛИНИИ!','ЧЕТЫРЕ ЛИНИИ!'][cleared]||'Отлично!');
 }
-spawn();updateBest();draw();if(over)clearInterval(timer);else setGravity();
+holdUsed=false;spawn();updateBest();draw();if(over)clearInterval(timer);else setGravity();
 }
 function move(dx,dy){
 if(over||paused)return;
@@ -127,9 +129,18 @@ const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());
 if(!hit(x,y,p)){piece=p;draw()}
 }
 function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;lock()}
+function holdPiece(){
+ if(over||paused||holdUsed)return;
+ const current=piece.color-1;
+ if(holdType===null){holdType=current;const incoming=nextType;nextType=randomType();piece=makePiece(incoming);drawNext();}
+ else{const incoming=holdType;holdType=current;piece=makePiece(incoming);}
+ x=Math.floor((W-piece[0].length)/2);y=0;holdUsed=true;drawHold();
+ if(hit(x,y,piece)){over=true;clearInterval(timer);$('message').textContent='ИГРА ОКОНЧЕНА';showOverlay('ИГРА ОКОНЧЕНА','Счёт: '+score.toLocaleString('ru-RU')+' · Линии: '+lines,'ИГРАТЬ СНОВА',start);}
+ draw();
+}
 function tick(){if(!over&&!paused)move(0,1)}
 function start(){
-clearInterval(timer);hideOverlay();board=empty();score=0;level=1;lines=0;over=false;paused=false;nextType=randomType();spawn();
+clearInterval(timer);hideOverlay();board=empty();score=0;level=1;lines=0;over=false;paused=false;holdType=null;holdUsed=false;drawHold();nextType=randomType();spawn();
 $('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();setGravity();
 }
 document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')move(0,1);else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
@@ -148,6 +159,7 @@ bindHold('left',()=>move(-1,0),30);
 bindHold('right',()=>move(1,0),30);
 bindHold('down',()=>move(0,1),25);
 $('rotate').onclick=rotate;
+$('holdBtn').onclick=holdPiece;
 $('drop').onclick=hardDrop;
 $('restart').onclick=start;
 function resumeGame(){paused=false;hideOverlay();$('pause').textContent='ПАУЗА';$('message').textContent='Игра продолжается!'}
