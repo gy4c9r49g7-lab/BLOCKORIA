@@ -131,7 +131,7 @@ if(boardEl.children.length!==W*H){
  boardEl.replaceChildren(frag);
 }
 const cells=boardEl.children;let i=0;
-for(let r=0;r<H;r++)for(let col=0;col<W;col++){const v=view[r][col];cells[i].className='cell'+(ghostCells.has(i)?' ghost':'')+(v?' c'+v:'');i++;}
+for(let r=0;r<H;r++)for(let col=0;col<W;col++){const v=view[r][col],cls='cell'+(ghostCells.has(i)?' ghost':'')+(v?' c'+v:'');if(cells[i].className!==cls)cells[i].className=cls;i++;}
 $('score').textContent=score.toLocaleString('ru-RU');$('best').textContent=best.toLocaleString('ru-RU');$('level').textContent=level;$('lines').textContent=lines;const progress=lines%10;$('progressFill').style.width=(progress*10)+'%';$('progressLabel').textContent='ДО СЛЕДУЮЩЕГО УРОВНЯ: '+(10-progress)+' ЛИНИЙ';
 }
 function drawPreview(id,type){
