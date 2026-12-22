@@ -187,7 +187,15 @@ $('soundBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('blockoriaS
 $('holdBtn').onclick=holdPiece;
 $('drop').onclick=hardDrop;
 $('restart').onclick=start;
-function resumeGame(){paused=false;hideOverlay();$('pause').textContent='ПАУЗА';$('message').textContent='Игра продолжается!'}
+let autoPaused=false;
+function resumeGame(){paused=false;autoPaused=false;hideOverlay();$('pause').textContent='ПАУЗА';$('message').textContent='Игра продолжается!'}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(!over&&!paused){paused=true;autoPaused=true;clearInterval(timer);$('pause').textContent='ПРОДОЛЖИТЬ';$('message').textContent='Пауза — возвращайся, когда будешь готов.';}
+ }else if(autoPaused&&!over){
+  showOverlay('С ВОЗВРАЩЕНИЕМ','Игра остановлена, чтобы ты не потерял фигуру.','ПРОДОЛЖИТЬ',resumeGame);
+ }
+});
 $('pause').onclick=()=>{if(over)return;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';if(paused)showOverlay('ПАУЗА','Твой прогресс сохранён. Продолжим?','ПРОДОЛЖИТЬ',resumeGame);else hideOverlay()};
 $('overlayRestart').onclick=start;
 let sx=0,sy=0;
