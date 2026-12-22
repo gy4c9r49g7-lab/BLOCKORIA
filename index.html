@@ -13,8 +13,9 @@
 <title>BLOCKORIA</title>
 <style>
 :root{color-scheme:dark;--bg:#10131c;--panel:#1b2433;--line:#303d52;--cyan:#9ee7ff}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b2940 0%,var(--bg) 55%);color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;text-align:center;touch-action:manipulation;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-height:100vh;background:radial-gradient(ellipse at top,#1b2940 0%,var(--bg) 55%);color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;text-align:center;touch-action:manipulation;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
 header{padding:18px 8px 8px}
 h1{margin:0;color:var(--cyan);font-size:clamp(29px,8vw,38px);letter-spacing:5px;text-shadow:0 0 22px #31d6e855}
 .sub{color:#8793a8;margin-top:4px;font-size:11px;letter-spacing:2px}
@@ -175,15 +176,19 @@ $('pause').textContent='ПАУЗА';$('message').textContent='Собирай л�
 }
 // Управление рассчитано на сенсорный экран: экранные кнопки и жесты по полю.
 function bindHold(id,action,repeatMs){
-const el=$(id);let repeat=null;
-const stop=()=>{if(repeat!==null){clearInterval(repeat);repeat=null;}};
-el.addEventListener('pointerdown',e=>{
- e.preventDefault();stop();
- try{el.setPointerCapture(e.pointerId)}catch(_){}
- action();
- repeat=setInterval(action,repeatMs);
-});
-['pointerup','pointercancel','lostpointercapture'].forEach(name=>el.addEventListener(name,stop));
+ const el=$(id);let repeat=null,activePointer=null;
+ const stop=e=>{
+  if(e&&activePointer!==e.pointerId)return;
+  if(repeat!==null){clearInterval(repeat);repeat=null;}
+  activePointer=null;
+ };
+ el.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||activePointer!==null)return;
+  e.preventDefault();activePointer=e.pointerId;
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  action();repeat=setInterval(action,repeatMs);
+ });
+ ['pointerup','pointercancel','lostpointercapture'].forEach(name=>el.addEventListener(name,stop));
 }
 bindHold('left',()=>move(-1,0),30);
 bindHold('right',()=>move(1,0),30);
@@ -212,15 +217,17 @@ function togglePause(){
 }
 $('pause').onclick=togglePause;
 $('overlayRestart').onclick=start;
-let sx=0,sy=0;
+let sx=0,sy=0,boardPointer=null;
 const boardEl=$('board');
 boardEl.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||boardPointer!==null)return;
  if(e.pointerType==='mouse'&&e.button!==0)return;
- e.preventDefault();sx=e.clientX;sy=e.clientY;
+ e.preventDefault();boardPointer=e.pointerId;sx=e.clientX;sy=e.clientY;
  try{boardEl.setPointerCapture(e.pointerId)}catch(_){}
 });
 boardEl.addEventListener('pointerup',e=>{
- e.preventDefault();
+ if(boardPointer!==e.pointerId)return;
+ boardPointer=null;e.preventDefault();
  const dx=e.clientX-sx,dy=e.clientY-sy,ax=Math.abs(dx),ay=Math.abs(dy);
  if(Math.max(ax,ay)<14){rotate();return}
  if(ax>ay){
@@ -230,7 +237,7 @@ boardEl.addEventListener('pointerup',e=>{
   for(let i=0;i<steps;i++)move(dir,0);
  }else if(dy>0){hardDrop()}else{rotate()}
 });
-boardEl.addEventListener('pointercancel',()=>{});
+boardEl.addEventListener('pointercancel',()=>{boardPointer=null});
 start();
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
