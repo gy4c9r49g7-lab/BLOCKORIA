@@ -4,7 +4,8 @@ const rootFiles = [
   'index.html',
   'manifest.webmanifest',
   'icon.svg',
-  'sw.js'
+  'sw.js',
+  'privacy-policy.html'
 ];
 
 await rm('www', { recursive: true, force: true });
