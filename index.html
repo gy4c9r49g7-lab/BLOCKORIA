@@ -164,7 +164,7 @@ function holdPiece(){
 }
 function tick(){if(!over&&!paused)move(0,1)}
 function start(){
-clearInterval(timer);hideOverlay();board=empty();score=0;level=1;lines=0;combo=0;over=false;paused=false;holdType=null;holdUsed=false;drawHold();pieceBag=[];nextType=randomType();spawn();
+clearInterval(timer);hideOverlay();autoPaused=false;board=empty();score=0;level=1;lines=0;combo=0;over=false;paused=false;holdType=null;holdUsed=false;drawHold();pieceBag=[];nextType=randomType();spawn();
 $('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();setGravity();
 }
 document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')softDrop();else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
@@ -196,7 +196,7 @@ document.addEventListener('visibilitychange',()=>{
   showOverlay('С ВОЗВРАЩЕНИЕМ','Игра остановлена, чтобы ты не потерял фигуру.','ПРОДОЛЖИТЬ',resumeGame);
  }
 });
-$('pause').onclick=()=>{if(over)return;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';if(paused)showOverlay('ПАУЗА','Твой прогресс сохранён. Продолжим?','ПРОДОЛЖИТЬ',resumeGame);else hideOverlay()};
+$('pause').onclick=()=>{if(over)return;autoPaused=false;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';if(paused)showOverlay('ПАУЗА','Твой прогресс сохранён. Продолжим?','ПРОДОЛЖИТЬ',resumeGame);else hideOverlay()};
 $('overlayRestart').onclick=start;
 let sx=0,sy=0;
 const boardEl=$('board');
