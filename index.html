@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BLOCKORIA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif;text-align:center;touch-action:manipulation}
+header{padding:22px 10px 12px}
+h1{margin:0;color:#9ee7ff;font-size:34px;letter-spacing:4px}
+.sub{color:#8793a8;margin-top:7px;font-size:13px}
+.stats{display:flex;justify-content:center;gap:22px;margin:14px auto;font-size:14px;color:#aab4c8}
+.stats b{display:block;color:white;font-size:21px;margin-top:4px}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(90vw,360px);margin:12px auto;background:#252c3b;border:4px solid #30394b;border-radius:9px;padding:3px}
+.cell{aspect-ratio:1;background:#171d2a;border-radius:2px}
+.c1{background:#31d6e8;box-shadow:inset 0 0 5px #fff}
+.c2{background:#526bff;box-shadow:inset 0 0 5px #fff}
+.c3{background:#ff9c35;box-shadow:inset 0 0 5px #fff}
+.c4{background:#ffe04a;box-shadow:inset 0 0 5px #fff}
+.c5{background:#43d68b;box-shadow:inset 0 0 5px #fff}
+.c6{background:#bd70ff;box-shadow:inset 0 0 5px #fff}
+.c7{background:#ff6689;box-shadow:inset 0 0 5px #fff}
+.controls{width:min(90vw,360px);margin:14px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+button{border:0;border-radius:12px;background:#293448;color:white;font-size:22px;font-weight:bold;padding:15px 5px;box-shadow:0 3px 0 #151c29}
+button:active{transform:translateY(2px);box-shadow:none;background:#405475}
+.actions{display:flex;justify-content:center;gap:12px;margin:10px}
+.actions button{font-size:15px;padding:13px 20px;background:#176b8b}
+#message{min-height:22px;color:#9ee7ff;font-size:14px;margin:8px}
+footer{color:#667187;font-size:11px;margin:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>BLOCKORIA</h1>
+<div class="sub">THE BLOCK PUZZLE CHALLENGE</div>
+</header>
+<div class="stats">
+<div>SCORE<b id="score">0</b></div>
+<div>BEST<b id="best">0</b></div>
+<div>LEVEL<b id="level">1</b></div>
+</div>
+<div id="board"></div>
+<div id="message">Собирай линии и набирай очки!</div>
+<div class="controls">
+<button id="left">←</button>
+<button id="rotate">↻</button>
+<button id="right">→</button>
+<button id="down">↓</button>
+</div>
+<div class="actions">
+<button id="pause">ПАУЗА</button>
+<button id="restart">НОВАЯ ИГРА</button>
+</div>
+<footer>BLOCKORIA © 2026</footer>
+<script>
+const W=10,H=20;
+const shapes=[
+[[1,1,1,1]],
+[[1,0,0],[1,1,1]],
+[[0,0,1],[1,1,1]],
+[[1,1],[1,1]],
+[[0,1,1],[1,1,0]],
+[[0,1,0],[1,1,1]],
+[[1,1,0],[0,1,1]]
+];
+let board, piece, x,y,score,level,lines,over,paused,timer;
+let best=Number(localStorage.getItem("blockoriaBest")||0);
+const colors=[1,2,3,4,5,6,7];
+const el=id=>document.getElementById(id);
+function empty(){return Array.from({length:H},()=>Array(W).fill(0))}
+function newPiece(){
+let n=Math.floor(Math.random()*7);
+piece=shapes[n].map(r=>r.slice());piece.color=colors[n];
+x=Math.floor((W-piece[0].length)/2);y=0;
+if(hit(x,y,piece)){over=true;el("message").textContent="ИГРА ОКОНЧЕНА";}
+}
+function hit(px,py,p){
+for(let r=0;r<p.length;r++)for(let c=0;c<p[r].length;c++){
+if(p[r][c]&&(px+c<0||px+c>=W||py+r>=H||(py+r>=0&&board[py+r][px+c])))return true;
+}return false;
+}
+function draw(){
+let view=board.map(r=>r.slice());
+if(piece&&!over)for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)
+if(piece[r][c]&&y+r>=0&&y+r<H&&x+c>=0&&x+c<W)view[y+r][x+c]=piece.color;
+el("board").innerHTML="";
+view.forEach(row=>row.forEach(v=>{
+let d=document.createElement("div");d.className="cell"+(v?" c"+v:"");el("board").appendChild(d);
+}));
+el("score").textContent=score;el("best").textContent=best;el("level").textContent=level;
+}
+function lock(){
+for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)
+if(piece[r][c]&&y+r>=0)board[y+r][x+c]=piece.color;
+let cleared=0;
+for(let r=H-1;r>=0;r--)if(board[r].every(Boolean)){board.splice(r,1);board.unshift(Array(W).fill(0));cleared++;r++}
+if(cleared){lines+=cleared;score+=[0,100,300,500,800][cleared]*level;level=1+Math.floor(lines/10);el("message").textContent="Отлично! Линий: "+cleared;}
+newPiece();updateBest();draw();
+}
+function updateBest(){if(score>best){best=score;localStorage.setItem("blockoriaBest",best)}}
+function move(dx,dy){
+if(over||paused)return;
+if(!hit(x+dx,y+dy,piece)){x+=dx;y+=dy;draw()}
+else if(dy>0)lock();
+}
+function rotate(){
+if(over||paused)return;
+let p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());
+if(!hit(x,y,p)){piece=p;draw()}
+}
+function tick(){if(!over&&!paused)move(0,1)}
+function start(){
+clearInterval(timer);board=empty();score=0;level=1;lines=0;over=false;paused=false;
+el("message").textContent="Собирай линии и набирай очки!";
+newPiece();draw();timer=setInterval(tick,700);
+}
+el("left").onclick=()=>move(-1,0);
+el("right").onclick=()=>move(1,0);
+el("down").onclick=()=>move(0,1);
+el("rotate").onclick=rotate;
+el("restart").onclick=start;
+el("pause").onclick=()=>{
+if(over)return;paused=!paused;
+el("pause").textContent=paused?"ПРОДОЛЖИТЬ":"ПАУЗА";
+el("message").textContent=paused?"Пауза":"Игра продолжается!";
+};
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft")move(-1,0);
+if(e.key==="ArrowRight")move(1,0);
+if(e.key==="ArrowDown")move(0,1);
+if(e.key==="ArrowUp"||e.key===" ")rotate();
+});
+let sx=0,sy=0;
+el("board").addEventListener("touchstart",e=>{
+sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+},{passive:true});
+el("board").addEventListener("touchend",e=>{
+let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+if(Math.abs(dx)>Math.abs(dy)){if(dx>20)move(1,0);else if(dx< -20)move(-1,0)}
+else if(dy>20)move(0,1);else if(dy< -20)rotate();
+},{passive:true});
+start();
+</script>
+</body>
+</html>
