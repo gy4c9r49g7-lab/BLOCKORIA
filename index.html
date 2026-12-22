@@ -1,146 +1,117 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10131c">
 <title>BLOCKORIA</title>
 <style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1b2433;--line:#303d52;--cyan:#9ee7ff}
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif;text-align:center;touch-action:manipulation}
-header{padding:22px 10px 12px}
-h1{margin:0;color:#9ee7ff;font-size:34px;letter-spacing:4px}
-.sub{color:#8793a8;margin-top:7px;font-size:13px}
-.stats{display:flex;justify-content:center;gap:22px;margin:14px auto;font-size:14px;color:#aab4c8}
-.stats b{display:block;color:white;font-size:21px;margin-top:4px}
-#board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(90vw,360px);margin:12px auto;background:#252c3b;border:4px solid #30394b;border-radius:9px;padding:3px}
-.cell{aspect-ratio:1;background:#171d2a;border-radius:2px}
-.c1{background:#31d6e8;box-shadow:inset 0 0 5px #fff}
-.c2{background:#526bff;box-shadow:inset 0 0 5px #fff}
-.c3{background:#ff9c35;box-shadow:inset 0 0 5px #fff}
-.c4{background:#ffe04a;box-shadow:inset 0 0 5px #fff}
-.c5{background:#43d68b;box-shadow:inset 0 0 5px #fff}
-.c6{background:#bd70ff;box-shadow:inset 0 0 5px #fff}
-.c7{background:#ff6689;box-shadow:inset 0 0 5px #fff}
-.controls{width:min(90vw,360px);margin:14px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-button{border:0;border-radius:12px;background:#293448;color:white;font-size:22px;font-weight:bold;padding:15px 5px;box-shadow:0 3px 0 #151c29}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b2940 0%,var(--bg) 55%);color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;text-align:center;touch-action:manipulation;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{padding:18px 8px 8px}
+h1{margin:0;color:var(--cyan);font-size:clamp(29px,8vw,38px);letter-spacing:5px;text-shadow:0 0 22px #31d6e855}
+.sub{color:#8793a8;margin-top:4px;font-size:11px;letter-spacing:2px}
+.stats{display:flex;justify-content:center;gap:clamp(18px,7vw,34px);margin:13px auto;color:#aab4c8;font-size:11px;letter-spacing:1px}
+.stats b{display:block;color:#fff;font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums}
+.game{display:flex;align-items:flex-start;justify-content:center;gap:12px;margin:0 auto;max-width:440px}
+#board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:min(72vw,350px);background:#252f40;border:3px solid #34435a;border-radius:10px;padding:3px;box-shadow:0 12px 35px #0007}
+.cell{aspect-ratio:1;background:#151d2a;border-radius:2px}
+.c1{background:#31d6e8;box-shadow:inset 0 0 5px #fff8}.c2{background:#6378ff;box-shadow:inset 0 0 5px #fff8}.c3{background:#ff9c35;box-shadow:inset 0 0 5px #fff8}.c4{background:#ffe04a;box-shadow:inset 0 0 5px #fff8}.c5{background:#43d68b;box-shadow:inset 0 0 5px #fff8}.c6{background:#bd70ff;box-shadow:inset 0 0 5px #fff8}.c7{background:#ff6689;box-shadow:inset 0 0 5px #fff8}
+.side{width:66px;flex:none;color:#9aa9bf;font-size:10px;letter-spacing:1px}
+.side-box{margin-top:5px;padding:7px 4px;background:#1b2433;border:1px solid #303d52;border-radius:9px}
+#next{display:grid;grid-template-columns:repeat(4,11px);grid-auto-rows:11px;gap:2px;justify-content:center;min-height:48px;align-content:center;margin-top:5px}
+.mini{width:11px;height:11px;border-radius:2px;background:#273449}.mini.on{background:var(--cyan);box-shadow:inset 0 0 4px #fff}
+#message{min-height:24px;color:var(--cyan);font-size:13px;margin:10px 0 5px}
+.controls{width:min(92vw,370px);margin:8px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{border:1px solid #3a4961;border-radius:12px;background:linear-gradient(180deg,#30415b,#222e42);color:white;font-size:22px;font-weight:700;padding:13px 4px;min-height:49px;box-shadow:0 3px 0 #111925; -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:active{transform:translateY(2px);box-shadow:none;background:#405475}
-.actions{display:flex;justify-content:center;gap:12px;margin:10px}
-.actions button{font-size:15px;padding:13px 20px;background:#176b8b}
-#message{min-height:22px;color:#9ee7ff;font-size:14px;margin:8px}
-footer{color:#667187;font-size:11px;margin:18px}
+.actions{display:flex;justify-content:center;gap:10px;margin:10px auto 4px}
+.actions button{font-size:12px;letter-spacing:.5px;padding:12px 15px;min-height:42px;background:#176b8b;border:0}
+#drop{background:#176b8b}
+footer{color:#59677d;font-size:10px;margin:14px}
+@media(max-width:360px){.game{gap:7px}.side{width:56px}.controls{gap:6px}button{min-height:45px;padding:10px 2px}}
 </style>
 </head>
 <body>
-<header>
-<h1>BLOCKORIA</h1>
-<div class="sub">THE BLOCK PUZZLE CHALLENGE</div>
-</header>
+<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE</div></header>
 <div class="stats">
-<div>SCORE<b id="score">0</b></div>
-<div>BEST<b id="best">0</b></div>
-<div>LEVEL<b id="level">1</b></div>
+<div>СЧЁТ<b id="score">0</b></div><div>РЕКОРД<b id="best">0</b></div><div>УРОВЕНЬ<b id="level">1</b></div>
 </div>
-<div id="board"></div>
-<div id="message">Собирай линии и набирай очки!</div>
+<div class="game">
+<div id="board" aria-label="Игровое поле"></div>
+<aside class="side"><div>СЛЕДУЮЩАЯ</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
+</div>
+<div id="message" role="status">Собирай линии и набирай очки!</div>
 <div class="controls">
-<button id="left">←</button>
-<button id="rotate">↻</button>
-<button id="right">→</button>
-<button id="down">↓</button>
+<button id="left" aria-label="Влево">←</button><button id="rotate" aria-label="Повернуть">↻</button><button id="right" aria-label="Вправо">→</button><button id="down" aria-label="Вниз">↓</button>
 </div>
-<div class="actions">
-<button id="pause">ПАУЗА</button>
-<button id="restart">НОВАЯ ИГРА</button>
-</div>
+<div class="actions"><button id="drop">БЫСТРО ВНИЗ ⤓</button><button id="pause">ПАУЗА</button><button id="restart">ЗАНОВО</button></div>
 <footer>BLOCKORIA © 2026</footer>
 <script>
+'use strict';
 const W=10,H=20;
 const shapes=[
-[[1,1,1,1]],
-[[1,0,0],[1,1,1]],
-[[0,0,1],[1,1,1]],
-[[1,1],[1,1]],
-[[0,1,1],[1,1,0]],
-[[0,1,0],[1,1,1]],
-[[1,1,0],[0,1,1]]
+[[1,1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1],[1,1]],
+[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]]
 ];
-let board, piece, x,y,score,level,lines,over,paused,timer;
-let best=Number(localStorage.getItem("blockoriaBest")||0);
-const colors=[1,2,3,4,5,6,7];
-const el=id=>document.getElementById(id);
+const colors=[1,2,3,4,5,6,7],$=id=>document.getElementById(id);
+let board,piece,nextType,x,y,score=0,level=1,lines=0,best=0,over=false,paused=false,timer=null;
+try{best=Number(localStorage.getItem('blockoriaBest')||0)||0}catch(e){}
 function empty(){return Array.from({length:H},()=>Array(W).fill(0))}
-function newPiece(){
-let n=Math.floor(Math.random()*7);
-piece=shapes[n].map(r=>r.slice());piece.color=colors[n];
-x=Math.floor((W-piece[0].length)/2);y=0;
-if(hit(x,y,piece)){over=true;el("message").textContent="ИГРА ОКОНЧЕНА";}
+function makePiece(n){const p=shapes[n].map(r=>r.slice());p.color=colors[n];return p}
+function randomType(){return Math.floor(Math.random()*shapes.length)}
+function spawn(){
+piece=makePiece(nextType);nextType=randomType();x=Math.floor((W-piece[0].length)/2);y=0;
+if(hit(x,y,piece)){over=true;$('message').textContent='ИГРА ОКОНЧЕНА — нажми «ЗАНОВО»';}
 }
 function hit(px,py,p){
-for(let r=0;r<p.length;r++)for(let c=0;c<p[r].length;c++){
-if(p[r][c]&&(px+c<0||px+c>=W||py+r>=H||(py+r>=0&&board[py+r][px+c])))return true;
-}return false;
+for(let r=0;r<p.length;r++)for(let c=0;c<p[r].length;c++)if(p[r][c]&&(px+c<0||px+c>=W||py+r>=H||(py+r>=0&&board[py+r][px+c])))return true;
+return false;
 }
 function draw(){
-let view=board.map(r=>r.slice());
-if(piece&&!over)for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)
-if(piece[r][c]&&y+r>=0&&y+r<H&&x+c>=0&&x+c<W)view[y+r][x+c]=piece.color;
-el("board").innerHTML="";
-view.forEach(row=>row.forEach(v=>{
-let d=document.createElement("div");d.className="cell"+(v?" c"+v:"");el("board").appendChild(d);
-}));
-el("score").textContent=score;el("best").textContent=best;el("level").textContent=level;
+const view=board.map(r=>r.slice());
+if(piece&&!over)for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)if(piece[r][c]&&y+r>=0&&y+r<H&&x+c>=0&&x+c<W)view[y+r][x+c]=piece.color;
+const frag=document.createDocumentFragment();
+view.forEach(row=>row.forEach(v=>{const d=document.createElement('div');d.className='cell'+(v?' c'+v:'');frag.appendChild(d)}));
+$('board').replaceChildren(frag);
+$('score').textContent=score.toLocaleString('ru-RU');$('best').textContent=best.toLocaleString('ru-RU');$('level').textContent=level;$('lines').textContent=lines;
+drawNext();
 }
+function drawNext(){
+const p=shapes[nextType],frag=document.createDocumentFragment();
+for(let r=0;r<4;r++)for(let c=0;c<4;c++){const d=document.createElement('div');d.className='mini'+(p[r]&&p[r][c]?' on':'');frag.appendChild(d)}
+$('next').replaceChildren(frag);
+}
+function updateBest(){if(score>best){best=score;try{localStorage.setItem('blockoriaBest',String(best))}catch(e){}}}
 function lock(){
-for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)
-if(piece[r][c]&&y+r>=0)board[y+r][x+c]=piece.color;
+for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)if(piece[r][c]&&y+r>=0)board[y+r][x+c]=piece.color;
 let cleared=0;
 for(let r=H-1;r>=0;r--)if(board[r].every(Boolean)){board.splice(r,1);board.unshift(Array(W).fill(0));cleared++;r++}
-if(cleared){lines+=cleared;score+=[0,100,300,500,800][cleared]*level;level=1+Math.floor(lines/10);el("message").textContent="Отлично! Линий: "+cleared;}
-newPiece();updateBest();draw();
+if(cleared){lines+=cleared;score+=[0,100,300,500,800][cleared]*level;level=1+Math.floor(lines/10);$('message').textContent=['','Отлично! Линия!','Две линии!','ТРИ ЛИНИИ!','ЧЕТЫРЕ ЛИНИИ!'][cleared]||'Отлично!';}
+spawn();updateBest();draw();if(over)clearInterval(timer);
 }
-function updateBest(){if(score>best){best=score;localStorage.setItem("blockoriaBest",best)}}
 function move(dx,dy){
 if(over||paused)return;
-if(!hit(x+dx,y+dy,piece)){x+=dx;y+=dy;draw()}
-else if(dy>0)lock();
+if(!hit(x+dx,y+dy,piece)){x+=dx;y+=dy;draw()}else if(dy>0)lock();
 }
 function rotate(){
 if(over||paused)return;
-let p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());
+const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());
 if(!hit(x,y,p)){piece=p;draw()}
 }
+function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;lock()}
 function tick(){if(!over&&!paused)move(0,1)}
 function start(){
-clearInterval(timer);board=empty();score=0;level=1;lines=0;over=false;paused=false;
-el("message").textContent="Собирай линии и набирай очки!";
-newPiece();draw();timer=setInterval(tick,700);
+clearInterval(timer);board=empty();score=0;level=1;lines=0;over=false;paused=false;nextType=randomType();spawn();
+$('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();timer=setInterval(tick,800);
 }
-el("left").onclick=()=>move(-1,0);
-el("right").onclick=()=>move(1,0);
-el("down").onclick=()=>move(0,1);
-el("rotate").onclick=rotate;
-el("restart").onclick=start;
-el("pause").onclick=()=>{
-if(over)return;paused=!paused;
-el("pause").textContent=paused?"ПРОДОЛЖИТЬ":"ПАУЗА";
-el("message").textContent=paused?"Пауза":"Игра продолжается!";
-};
-document.addEventListener("keydown",e=>{
-if(e.key==="ArrowLeft")move(-1,0);
-if(e.key==="ArrowRight")move(1,0);
-if(e.key==="ArrowDown")move(0,1);
-if(e.key==="ArrowUp"||e.key===" ")rotate();
-});
+$('left').onclick=()=>move(-1,0);$('right').onclick=()=>move(1,0);$('down').onclick=()=>move(0,1);$('rotate').onclick=rotate;$('drop').onclick=hardDrop;$('restart').onclick=start;
+$('pause').onclick=()=>{if(over)return;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';};
+document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')move(0,1);else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
 let sx=0,sy=0;
-el("board").addEventListener("touchstart",e=>{
-sx=e.touches[0].clientX;sy=e.touches[0].clientY;
-},{passive:true});
-el("board").addEventListener("touchend",e=>{
-let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
-if(Math.abs(dx)>Math.abs(dy)){if(dx>20)move(1,0);else if(dx< -20)move(-1,0)}
-else if(dy>20)move(0,1);else if(dy< -20)rotate();
-},{passive:true});
+$('board').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});
+$('board').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;if(Math.abs(dx)>Math.abs(dy)){if(dx>0)move(1,0);else move(-1,0)}else if(dy>0)move(0,1);else rotate()},{passive:true});
 start();
 </script>
 </body>
