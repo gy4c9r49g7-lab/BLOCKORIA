@@ -32,6 +32,13 @@ button:active{transform:translateY(2px);box-shadow:none;background:#405475}
 .actions button{font-size:12px;letter-spacing:.5px;padding:12px 15px;min-height:42px;background:#176b8b;border:0}
 #drop{background:#176b8b}
 footer{color:#59677d;font-size:10px;margin:14px}
+#gameOverlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:#080d17d9;backdrop-filter:blur(7px)}
+#gameOverlay.show{display:flex}
+.overlay-card{width:min(88vw,330px);padding:28px 22px 22px;border:1px solid #45617d;border-radius:22px;background:linear-gradient(155deg,#263951,#141d2b 75%);box-shadow:0 22px 70px #000b}
+.overlay-card h2{margin:0 0 8px;color:var(--cyan);font-size:25px;letter-spacing:2px}
+.overlay-card p{margin:0 0 20px;color:#b2c0d3;font-size:14px}
+.overlay-card button{width:100%;margin-top:9px;font-size:14px;letter-spacing:1px;background:linear-gradient(180deg,#168bb0,#12617f);border:0}
+.overlay-card button.secondary{background:#2b3b52;border:1px solid #465a75}
 @media(max-width:360px){.game{gap:7px}.side{width:56px}.controls{gap:6px}button{min-height:45px;padding:10px 2px}}
 </style>
 </head>
@@ -50,6 +57,7 @@ footer{color:#59677d;font-size:10px;margin:14px}
 </div>
 <div class="actions"><button id="drop">БЫСТРО ВНИЗ ⤓</button><button id="pause">ПАУЗА</button><button id="restart">ЗАНОВО</button></div>
 <footer>BLOCKORIA © 2026</footer>
+<div id="gameOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle"><div class="overlay-card"><h2 id="overlayTitle">ПАУЗА</h2><p id="overlayText">Игра приостановлена.</p><button id="overlayMain">ПРОДОЛЖИТЬ</button><button id="overlayRestart" class="secondary">НАЧАТЬ ЗАНОВО</button></div></div>
 <script>
 'use strict';
 const W=10,H=20;
@@ -63,9 +71,11 @@ try{best=Number(localStorage.getItem('blockoriaBest')||0)||0}catch(e){}
 function empty(){return Array.from({length:H},()=>Array(W).fill(0))}
 function makePiece(n){const p=shapes[n].map(r=>r.slice());p.color=colors[n];return p}
 function randomType(){return Math.floor(Math.random()*shapes.length)}
+function showOverlay(title,message,mainLabel,mainAction){$('overlayTitle').textContent=title;$('overlayText').textContent=message;$('overlayMain').textContent=mainLabel;$('overlayMain').onclick=mainAction;$('gameOverlay').classList.add('show')}
+function hideOverlay(){$('gameOverlay').classList.remove('show')}
 function spawn(){
 piece=makePiece(nextType);nextType=randomType();drawNext();x=Math.floor((W-piece[0].length)/2);y=0;
-if(hit(x,y,piece)){over=true;$('message').textContent='ИГРА ОКОНЧЕНА — нажми «ЗАНОВО»';}
+if(hit(x,y,piece)){over=true;$('message').textContent='ИГРА ОКОНЧЕНА';clearInterval(timer);showOverlay('ИГРА ОКОНЧЕНА','Счёт: '+score.toLocaleString('ru-RU')+' · Линии: '+lines,'ИГРАТЬ СНОВА',start);}
 }
 function hit(px,py,p){
 for(let r=0;r<p.length;r++)for(let c=0;c<p[r].length;c++)if(p[r][c]&&(px+c<0||px+c>=W||py+r>=H||(py+r>=0&&board[py+r][px+c])))return true;
@@ -119,7 +129,7 @@ if(!hit(x,y,p)){piece=p;draw()}
 function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;lock()}
 function tick(){if(!over&&!paused)move(0,1)}
 function start(){
-clearInterval(timer);board=empty();score=0;level=1;lines=0;over=false;paused=false;nextType=randomType();spawn();
+clearInterval(timer);hideOverlay();board=empty();score=0;level=1;lines=0;over=false;paused=false;nextType=randomType();spawn();
 $('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();setGravity();
 }
 document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')move(0,1);else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
@@ -140,7 +150,9 @@ bindHold('down',()=>move(0,1),25);
 $('rotate').onclick=rotate;
 $('drop').onclick=hardDrop;
 $('restart').onclick=start;
-$('pause').onclick=()=>{if(over)return;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';};
+function resumeGame(){paused=false;hideOverlay();$('pause').textContent='ПАУЗА';$('message').textContent='Игра продолжается!'}
+$('pause').onclick=()=>{if(over)return;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';if(paused)showOverlay('ПАУЗА','Твой прогресс сохранён. Продолжим?','ПРОДОЛЖИТЬ',resumeGame);else hideOverlay()};
+$('overlayRestart').onclick=start;
 let sx=0,sy=0;
 const boardEl=$('board');
 boardEl.addEventListener('pointerdown',e=>{
