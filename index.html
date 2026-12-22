@@ -130,12 +130,16 @@ function move(dx,dy){
 if(over||paused)return;
 if(!hit(x+dx,y+dy,piece)){x+=dx;y+=dy;draw()}else if(dy>0)lock();
 }
+function softDrop(){
+if(over||paused)return;
+if(!hit(x,y+1,piece)){y++;score+=1;updateBest();draw()}else lock();
+}
 function rotate(){
 if(over||paused)return;
 const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());p.color=piece.color;
 if(!hit(x,y,p)){piece=p;tone(620,.045,'square',.018);draw()}
 }
-function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;tone(240,.08,'triangle',.04);lock()}
+function hardDrop(){if(over||paused)return;let distance=0;while(!hit(x,y+1,piece)){y++;distance++;}score+=distance*2;updateBest();tone(240,.08,'triangle',.04);lock()}
 function holdPiece(){
  if(over||paused||holdUsed)return;
  const current=piece.color-1;
@@ -150,7 +154,7 @@ function start(){
 clearInterval(timer);hideOverlay();board=empty();score=0;level=1;lines=0;over=false;paused=false;holdType=null;holdUsed=false;drawHold();pieceBag=[];nextType=randomType();spawn();
 $('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();setGravity();
 }
-document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')move(0,1);else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
+document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')softDrop();else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
 function bindHold(id,action,repeatMs){
 const el=$(id);let repeat=null;
 const stop=()=>{if(repeat!==null){clearInterval(repeat);repeat=null;}};
@@ -164,7 +168,7 @@ el.addEventListener('pointerdown',e=>{
 }
 bindHold('left',()=>move(-1,0),30);
 bindHold('right',()=>move(1,0),30);
-bindHold('down',()=>move(0,1),25);
+bindHold('down',softDrop,25);
 $('rotate').onclick=rotate;
 $('soundBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('blockoriaSound',soundOn?'on':'off')}catch(e){}updateSoundButton();if(soundOn)tone(740,.09,'sine',.035)};updateSoundButton();
 $('holdBtn').onclick=holdPiece;
