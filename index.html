@@ -111,12 +111,12 @@ document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','Ar
 function bindHold(id,action,repeatMs=95){
  const el=$(id);let delay=null,repeat=null;
  const stop=()=>{clearTimeout(delay);clearInterval(repeat);delay=null;repeat=null;};
- el.addEventListener('pointerdown',e=>{e.preventDefault();stop();action();delay=setTimeout(()=>{repeat=setInterval(action,repeatMs)},180);});
+ el.addEventListener('pointerdown',e=>{e.preventDefault();stop();action();delay=setTimeout(()=>{repeat=setInterval(action,repeatMs)},90);});
  ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(name=>el.addEventListener(name,stop));
 }
-bindHold('left',()=>move(-1,0),85);
-bindHold('right',()=>move(1,0),85);
-bindHold('down',()=>move(0,1),65);
+bindHold('left',()=>move(-1,0),45);
+bindHold('right',()=>move(1,0),45);
+bindHold('down',()=>move(0,1),35);
 $('rotate').onclick=rotate;
 $('drop').onclick=hardDrop;
 $('restart').onclick=start;
