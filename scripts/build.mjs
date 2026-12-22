@@ -3,7 +3,8 @@ import { cp, mkdir, rm } from 'node:fs/promises';
 const rootFiles = [
   'index.html',
   'manifest.webmanifest',
-  'icon.svg'
+  'icon.svg',
+  'sw.js'
 ];
 
 await rm('www', { recursive: true, force: true });
