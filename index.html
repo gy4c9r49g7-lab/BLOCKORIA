@@ -55,7 +55,7 @@ footer{color:#59677d;font-size:10px;margin:14px}
 <div class="controls">
 <button id="left" aria-label="Влево">←</button><button id="rotate" aria-label="Повернуть">↻</button><button id="right" aria-label="Вправо">→</button><button id="down" aria-label="Вниз">↓</button>
 </div>
-<div class="actions"><button id="holdBtn">ЗАПАС</button><button id="drop">СБРОС ⤓</button><button id="pause">ПАУЗА</button><button id="restart">ЗАНОВО</button></div>
+<div class="actions"><button id="holdBtn">ЗАПАС</button><button id="drop">СБРОС ⤓</button><button id="pause">ПАУЗА</button><button id="restart">ЗАНОВО</button><button id="soundBtn" aria-label="Звук">ЗВУК: ВКЛ</button></div>
 <footer>BLOCKORIA © 2026</footer>
 <div id="gameOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle"><div class="overlay-card"><h2 id="overlayTitle">ПАУЗА</h2><p id="overlayText">Игра приостановлена.</p><button id="overlayMain">ПРОДОЛЖИТЬ</button><button id="overlayRestart" class="secondary">НАЧАТЬ ЗАНОВО</button></div></div>
 <script>
@@ -67,8 +67,12 @@ const shapes=[
 ];
 const colors=[1,2,3,4,5,6,7],$=id=>document.getElementById(id);
 let board,piece,nextType,x,y,score=0,level=1,lines=0,best=0,over=false,paused=false,timer=null,holdType=null,holdUsed=false;
+let soundOn=true,audioCtx=null;try{soundOn=localStorage.getItem('blockoriaSound')!=='off'}catch(e){}
 try{best=Number(localStorage.getItem('blockoriaBest')||0)||0}catch(e){}
 function empty(){return Array.from({length:H},()=>Array(W).fill(0))}
+function tone(freq=440,duration=.07,type='sine',volume=.035){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+function soundClear(n){if(!soundOn)return;[523,659,784,1047].slice(0,Math.min(4,n)).forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.045),i*65))}
+function updateSoundButton(){$('soundBtn').textContent=soundOn?'ЗВУК: ВКЛ':'ЗВУК: ВЫКЛ';$('soundBtn').setAttribute('aria-pressed',String(soundOn))}
 function makePiece(n){const p=shapes[n].map(r=>r.slice());p.color=colors[n];return p}
 function randomType(){return Math.floor(Math.random()*shapes.length)}
 function showOverlay(title,message,mainLabel,mainAction){$('overlayTitle').textContent=title;$('overlayText').textContent=message;$('overlayMain').textContent=mainLabel;$('overlayMain').onclick=mainAction;$('gameOverlay').classList.add('show')}
@@ -112,7 +116,7 @@ for(let r=0;r<piece.length;r++)for(let c=0;c<piece[r].length;c++)if(piece[r][c]&
 let cleared=0;
 for(let r=H-1;r>=0;r--)if(board[r].every(Boolean)){board.splice(r,1);board.unshift(Array(W).fill(0));cleared++;r++}
 if(cleared){
- celebrateClear();
+ soundClear(cleared);celebrateClear();
  const oldLevel=level;
  lines+=cleared;score+=[0,100,300,500,800][cleared]*level;level=1+Math.floor(lines/10);
  $('message').textContent=level>oldLevel?'УРОВЕНЬ '+level+' — быстрее!':(['','Отлично! Линия!','Две линии!','ТРИ ЛИНИИ!','ЧЕТЫРЕ ЛИНИИ!'][cleared]||'Отлично!');
@@ -126,9 +130,9 @@ if(!hit(x+dx,y+dy,piece)){x+=dx;y+=dy;draw()}else if(dy>0)lock();
 function rotate(){
 if(over||paused)return;
 const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());
-if(!hit(x,y,p)){piece=p;draw()}
+if(!hit(x,y,p)){piece=p;tone(620,.045,'square',.018);draw()}
 }
-function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;lock()}
+function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;tone(240,.08,'triangle',.04);lock()}
 function holdPiece(){
  if(over||paused||holdUsed)return;
  const current=piece.color-1;
@@ -159,6 +163,7 @@ bindHold('left',()=>move(-1,0),30);
 bindHold('right',()=>move(1,0),30);
 bindHold('down',()=>move(0,1),25);
 $('rotate').onclick=rotate;
+$('soundBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('blockoriaSound',soundOn?'on':'off')}catch(e){}updateSoundButton();if(soundOn)tone(740,.09,'sine',.035)};updateSoundButton();
 $('holdBtn').onclick=holdPiece;
 $('drop').onclick=hardDrop;
 $('restart').onclick=start;
