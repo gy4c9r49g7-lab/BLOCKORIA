@@ -43,7 +43,7 @@ footer{color:#59677d;font-size:10px;margin:14px}
 </style>
 </head>
 <body>
-<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE</div></header>
+<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE · 11 ФИГУР</div></header>
 <div class="stats">
 <div>СЧЁТ<b id="score">0</b></div><div>РЕКОРД<b id="best">0</b></div><div>УРОВЕНЬ<b id="level">1</b></div>
 </div>
@@ -62,11 +62,13 @@ footer{color:#59677d;font-size:10px;margin:14px}
 'use strict';
 const W=10,H=20;
 const shapes=[
-// Только 7 классических фигур тетриса
+// 7 классических фигур
 [[1,1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1],[1,1]],
-[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]]
+[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]],
+// 4 простые маленькие фигуры: одна клетка, две и три клетки
+[[1]],[[1,1]],[[1,1,1]],[[1,0],[1,1]]
 ];
-const colors=[1,2,3,4,5,6,7],$=id=>document.getElementById(id);
+const colors=[1,2,3,4,5,6,7,8,9,10,11],$=id=>document.getElementById(id);
 let board,piece,nextType,x,y,score=0,level=1,lines=0,best=0,over=false,paused=false,timer=null,holdType=null,holdUsed=false,pieceBag=[];
 let soundOn=true,audioCtx=null;try{soundOn=localStorage.getItem('blockoriaSound')!=='off'}catch(e){}
 try{best=Number(localStorage.getItem('blockoriaBest')||0)||0}catch(e){}
@@ -102,7 +104,7 @@ for(let r=0;r<H;r++)for(let col=0;col<W;col++){const v=view[r][col];cells[i].cla
 $('score').textContent=score.toLocaleString('ru-RU');$('best').textContent=best.toLocaleString('ru-RU');$('level').textContent=level;$('lines').textContent=lines;
 }
 function drawPreview(id,type){
- const frag=document.createDocumentFragment(),p=type===null?null:shapes[type],palette=['#31d6e8','#6378ff','#ff9c35','#ffe04a','#43d68b','#bd70ff','#ff6689'];
+ const frag=document.createDocumentFragment(),p=type===null?null:shapes[type],palette=['#31d6e8','#6378ff','#ff9c35','#ffe04a','#43d68b','#bd70ff','#ff6689','#ff5c3a','#65d9d0','#a6e34b','#e58cff'];
  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const d=document.createElement('div');d.className='mini';if(p&&p[r]&&p[r][c]){d.classList.add('on');d.style.background=palette[type]}frag.appendChild(d)}
  $(id).replaceChildren(frag);
 }
