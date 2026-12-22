@@ -167,18 +167,7 @@ function start(){
 clearInterval(timer);hideOverlay();autoPaused=false;board=empty();score=0;level=1;lines=0;combo=0;over=false;paused=false;holdType=null;holdUsed=false;drawHold();pieceBag=[];nextType=randomType();spawn();
 $('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();setGravity();
 }
-document.addEventListener('keydown',e=>{
- const key=e.key.toLowerCase(),keys=['arrowleft','arrowright','arrowdown','arrowup',' ','enter','escape'];
- if(keys.includes(key))e.preventDefault();
- if(key==='arrowleft')move(-1,0);
- else if(key==='arrowright')move(1,0);
- else if(key==='arrowdown')softDrop();
- else if(key==='arrowup')rotate();
- else if(key===' ')hardDrop();
- else if(key==='c')holdPiece();
- else if((key==='p'||key==='escape')&&!over)togglePause();
- else if(key==='enter'&&over)start();
-});
+// Управление рассчитано на сенсорный экран: экранные кнопки и жесты по полю.
 function bindHold(id,action,repeatMs){
 const el=$(id);let repeat=null;
 const stop=()=>{if(repeat!==null){clearInterval(repeat);repeat=null;}};
