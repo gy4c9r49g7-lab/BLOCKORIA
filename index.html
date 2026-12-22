@@ -146,7 +146,11 @@ if(!hit(x,y+1,piece)){y++;score+=1;updateBest();draw()}else lock();
 function rotate(){
 if(over||paused)return;
 const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());p.color=piece.color;
-if(!hit(x,y,p)){piece=p;tone(620,.045,'square',.018);draw()}
+// Небольшие сдвиги помогают повернуть фигуру у стен и на полу.
+const kicks=[[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1],[-1,-1],[1,-1]];
+for(const [kx,ky] of kicks){
+ if(!hit(x+kx,y+ky,p)){piece=p;x+=kx;y+=ky;tone(620,.045,'square',.018);draw();return;}
+}
 }
 function hardDrop(){if(over||paused)return;let distance=0;while(!hit(x,y+1,piece)){y++;distance++;}score+=distance*2;updateBest();tone(240,.08,'triangle',.04);lock()}
 function holdPiece(){
