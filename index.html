@@ -21,7 +21,7 @@ h1{margin:0;color:var(--cyan);font-size:clamp(29px,8vw,38px);letter-spacing:5px;
 .c1{background:#31d6e8;box-shadow:inset 0 0 5px #fff8}.c2{background:#6378ff;box-shadow:inset 0 0 5px #fff8}.c3{background:#ff9c35;box-shadow:inset 0 0 5px #fff8}.c4{background:#ffe04a;box-shadow:inset 0 0 5px #fff8}.c5{background:#43d68b;box-shadow:inset 0 0 5px #fff8}.c6{background:#bd70ff;box-shadow:inset 0 0 5px #fff8}.c7{background:#ff6689;box-shadow:inset 0 0 5px #fff8}.c8{background:#ff5c3a;box-shadow:inset 0 0 5px #fff8}.c9{background:#65d9d0;box-shadow:inset 0 0 5px #fff8}.c10{background:#a6e34b;box-shadow:inset 0 0 5px #fff8}.c11{background:#e58cff;box-shadow:inset 0 0 5px #fff8}.c12{background:#f4a6c8;box-shadow:inset 0 0 5px #fff8}
 .side{width:66px;flex:none;color:#9aa9bf;font-size:10px;letter-spacing:1px}
 .side-box{margin-top:5px;padding:7px 4px;background:#1b2433;border:1px solid #303d52;border-radius:9px}
-#next,#hold{display:grid;grid-template-columns:repeat(5,10px);grid-auto-rows:10px;gap:2px;justify-content:center;min-height:48px;align-content:center;margin-top:5px}
+#next,#hold{display:grid;grid-template-columns:repeat(4,10px);grid-auto-rows:10px;gap:2px;justify-content:center;min-height:42px;align-content:center;margin-top:5px}
 .mini{width:10px;height:10px;border-radius:2px;background:#273449}.mini.on{background:var(--cyan);box-shadow:inset 0 0 4px #fff}
 #message{min-height:24px;color:var(--cyan);font-size:13px;margin:10px 0 5px}
 .controls{width:min(92vw,370px);margin:8px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -43,13 +43,13 @@ footer{color:#59677d;font-size:10px;margin:14px}
 </style>
 </head>
 <body>
-<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE · 12 ФИГУР</div></header>
+<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE</div></header>
 <div class="stats">
 <div>СЧЁТ<b id="score">0</b></div><div>РЕКОРД<b id="best">0</b></div><div>УРОВЕНЬ<b id="level">1</b></div>
 </div>
 <div class="game">
 <div id="board" aria-label="Игровое поле"></div>
-<aside class="side"><div>ОТЛОЖИТЬ</div><div class="side-box"><div id="hold"></div></div><div style="margin-top:12px">СЛЕДУЮЩАЯ · 1 ИЗ 12</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
+<aside class="side"><div>ОТЛОЖИТЬ</div><div class="side-box"><div id="hold"></div></div><div style="margin-top:12px">СЛЕДУЮЩАЯ</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
 </div>
 <div id="message" role="status">Собирай линии и набирай очки!</div>
 <div class="controls">
@@ -62,17 +62,11 @@ footer{color:#59677d;font-size:10px;margin:14px}
 'use strict';
 const W=10,H=20;
 const shapes=[
-// Классические тетрамино
+// Только 7 классических фигур тетриса
 [[1,1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1],[1,1]],
-[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]],
-// Дополнительные фигуры-пентамино: больше форм и комбинаций
-[[1,1,0],[0,1,1],[0,1,0]],
-[[1,0,1],[1,1,1]],
-[[1,0,0],[1,0,0],[1,1,1]],
-[[1,0,0],[1,1,0],[0,1,1]],
-[[0,1,0],[1,1,1],[0,1,0]]
+[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]]
 ];
-const colors=[1,2,3,4,5,6,7,8,9,10,11,12],$=id=>document.getElementById(id);
+const colors=[1,2,3,4,5,6,7],$=id=>document.getElementById(id);
 let board,piece,nextType,x,y,score=0,level=1,lines=0,best=0,over=false,paused=false,timer=null,holdType=null,holdUsed=false,pieceBag=[];
 let soundOn=true,audioCtx=null;try{soundOn=localStorage.getItem('blockoriaSound')!=='off'}catch(e){}
 try{best=Number(localStorage.getItem('blockoriaBest')||0)||0}catch(e){}
@@ -108,8 +102,8 @@ for(let r=0;r<H;r++)for(let col=0;col<W;col++){const v=view[r][col];cells[i].cla
 $('score').textContent=score.toLocaleString('ru-RU');$('best').textContent=best.toLocaleString('ru-RU');$('level').textContent=level;$('lines').textContent=lines;
 }
 function drawPreview(id,type){
- const frag=document.createDocumentFragment(),p=type===null?null:shapes[type],palette=['#31d6e8','#6378ff','#ff9c35','#ffe04a','#43d68b','#bd70ff','#ff6689','#ff5c3a','#65d9d0','#a6e34b','#e58cff','#f4a6c8'];
- for(let r=0;r<5;r++)for(let c=0;c<5;c++){const d=document.createElement('div');d.className='mini';if(p&&p[r]&&p[r][c]){d.classList.add('on');d.style.background=palette[type]}frag.appendChild(d)}
+ const frag=document.createDocumentFragment(),p=type===null?null:shapes[type],palette=['#31d6e8','#6378ff','#ff9c35','#ffe04a','#43d68b','#bd70ff','#ff6689'];
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){const d=document.createElement('div');d.className='mini';if(p&&p[r]&&p[r][c]){d.classList.add('on');d.style.background=palette[type]}frag.appendChild(d)}
  $(id).replaceChildren(frag);
 }
 function drawNext(){drawPreview('next',nextType)}
