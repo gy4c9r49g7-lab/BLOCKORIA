@@ -43,13 +43,13 @@ footer{color:#59677d;font-size:10px;margin:14px}
 </style>
 </head>
 <body>
-<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE</div></header>
+<header><h1>BLOCKORIA</h1><div class="sub">THE BLOCK PUZZLE CHALLENGE · 12 ФИГУР</div></header>
 <div class="stats">
 <div>СЧЁТ<b id="score">0</b></div><div>РЕКОРД<b id="best">0</b></div><div>УРОВЕНЬ<b id="level">1</b></div>
 </div>
 <div class="game">
 <div id="board" aria-label="Игровое поле"></div>
-<aside class="side"><div>ОТЛОЖИТЬ</div><div class="side-box"><div id="hold"></div></div><div style="margin-top:12px">СЛЕДУЮЩАЯ</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
+<aside class="side"><div>ОТЛОЖИТЬ</div><div class="side-box"><div id="hold"></div></div><div style="margin-top:12px">СЛЕДУЮЩАЯ · 1 ИЗ 12</div><div class="side-box"><div id="next"></div></div><div style="margin-top:12px">ЛИНИИ<b id="lines" style="display:block;color:white;font-size:19px;margin-top:4px">0</b></div></aside>
 </div>
 <div id="message" role="status">Собирай линии и набирай очки!</div>
 <div class="controls">
@@ -136,7 +136,7 @@ if(!hit(x+dx,y+dy,piece)){x+=dx;y+=dy;draw()}else if(dy>0)lock();
 }
 function rotate(){
 if(over||paused)return;
-const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());
+const p=piece[0].map((_,i)=>piece.map(row=>row[i]).reverse());p.color=piece.color;
 if(!hit(x,y,p)){piece=p;tone(620,.045,'square',.018);draw()}
 }
 function hardDrop(){if(over||paused)return;while(!hit(x,y+1,piece))y++;tone(240,.08,'triangle',.04);lock()}
