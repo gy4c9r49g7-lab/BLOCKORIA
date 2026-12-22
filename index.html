@@ -167,7 +167,18 @@ function start(){
 clearInterval(timer);hideOverlay();autoPaused=false;board=empty();score=0;level=1;lines=0;combo=0;over=false;paused=false;holdType=null;holdUsed=false;drawHold();pieceBag=[];nextType=randomType();spawn();
 $('pause').textContent='ПАУЗА';$('message').textContent='Собирай линии и набирай очки!';draw();setGravity();
 }
-document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter'];if(keys.includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1,0);else if(e.key==='ArrowRight')move(1,0);else if(e.key==='ArrowDown')softDrop();else if(e.key==='ArrowUp')rotate();else if(e.key===' ')hardDrop();else if(e.key==='Enter'&&over)start();});
+document.addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase(),keys=['arrowleft','arrowright','arrowdown','arrowup',' ','enter','escape'];
+ if(keys.includes(key))e.preventDefault();
+ if(key==='arrowleft')move(-1,0);
+ else if(key==='arrowright')move(1,0);
+ else if(key==='arrowdown')softDrop();
+ else if(key==='arrowup')rotate();
+ else if(key===' ')hardDrop();
+ else if(key==='c')holdPiece();
+ else if((key==='p'||key==='escape')&&!over)togglePause();
+ else if(key==='enter'&&over)start();
+});
 function bindHold(id,action,repeatMs){
 const el=$(id);let repeat=null;
 const stop=()=>{if(repeat!==null){clearInterval(repeat);repeat=null;}};
@@ -196,7 +207,15 @@ document.addEventListener('visibilitychange',()=>{
   showOverlay('С ВОЗВРАЩЕНИЕМ','Игра остановлена, чтобы ты не потерял фигуру.','ПРОДОЛЖИТЬ',resumeGame);
  }
 });
-$('pause').onclick=()=>{if(over)return;autoPaused=false;paused=!paused;$('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';$('message').textContent=paused?'Пауза':'Игра продолжается!';if(paused)showOverlay('ПАУЗА','Твой прогресс сохранён. Продолжим?','ПРОДОЛЖИТЬ',resumeGame);else hideOverlay()};
+function togglePause(){
+ if(over)return;
+ autoPaused=false;paused=!paused;
+ $('pause').textContent=paused?'ПРОДОЛЖИТЬ':'ПАУЗА';
+ $('message').textContent=paused?'Пауза':'Игра продолжается!';
+ if(paused)showOverlay('ПАУЗА','Твой прогресс сохранён. Продолжим?','ПРОДОЛЖИТЬ',resumeGame);
+ else hideOverlay();
+}
+$('pause').onclick=togglePause;
 $('overlayRestart').onclick=start;
 let sx=0,sy=0;
 const boardEl=$('board');
