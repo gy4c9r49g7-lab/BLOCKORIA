@@ -21,15 +21,15 @@ h1{margin:0;color:var(--cyan);font-size:clamp(29px,8vw,38px);letter-spacing:5px;
 .c1{background:#31d6e8;box-shadow:inset 0 0 5px #fff8}.c2{background:#6378ff;box-shadow:inset 0 0 5px #fff8}.c3{background:#ff9c35;box-shadow:inset 0 0 5px #fff8}.c4{background:#ffe04a;box-shadow:inset 0 0 5px #fff8}.c5{background:#43d68b;box-shadow:inset 0 0 5px #fff8}.c6{background:#bd70ff;box-shadow:inset 0 0 5px #fff8}.c7{background:#ff6689;box-shadow:inset 0 0 5px #fff8}
 .side{width:66px;flex:none;color:#9aa9bf;font-size:10px;letter-spacing:1px}
 .side-box{margin-top:5px;padding:7px 4px;background:#1b2433;border:1px solid #303d52;border-radius:9px}
-#next{display:grid;grid-template-columns:repeat(4,11px);grid-auto-rows:11px;gap:2px;justify-content:center;min-height:48px;align-content:center;margin-top:5px}
+#next,#hold{display:grid;grid-template-columns:repeat(4,11px);grid-auto-rows:11px;gap:2px;justify-content:center;min-height:48px;align-content:center;margin-top:5px}
 .mini{width:11px;height:11px;border-radius:2px;background:#273449}.mini.on{background:var(--cyan);box-shadow:inset 0 0 4px #fff}
 #message{min-height:24px;color:var(--cyan);font-size:13px;margin:10px 0 5px}
 .controls{width:min(92vw,370px);margin:8px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 button{border:1px solid #3a4961;border-radius:12px;background:linear-gradient(180deg,#30415b,#222e42);color:white;font-size:22px;font-weight:700;padding:13px 4px;min-height:49px;box-shadow:0 3px 0 #111925; -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:active{transform:translateY(2px);box-shadow:none;background:#405475}
 .controls button{touch-action:none;user-select:none;-webkit-user-select:none}
-.actions{display:flex;justify-content:center;gap:10px;margin:10px auto 4px}
-.actions button{font-size:12px;letter-spacing:.5px;padding:12px 15px;min-height:42px;background:#176b8b;border:0}
+.actions{display:flex;justify-content:center;gap:7px;margin:10px auto 4px;max-width:390px}
+.actions button{flex:1;min-width:0;font-size:11px;letter-spacing:.2px;padding:11px 5px;min-height:42px;background:#176b8b;border:0}
 #drop{background:#176b8b}
 footer{color:#59677d;font-size:10px;margin:14px}
 #gameOverlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:#080d17d9;backdrop-filter:blur(7px)}
